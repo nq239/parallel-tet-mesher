@@ -44,6 +44,7 @@ int main(int argc, char **argv) {
     Ng_Init();
 
     Ng_Mesh *occ_mesh;
+    Ng_STL_Geometry *stl_geom;
 
 //Parameters
     string OUTPUT_PATH = "./output/";
@@ -86,6 +87,11 @@ int main(int argc, char **argv) {
             }
             if(fmt=="STEP"||fmt=="step"||fmt=="stp"){
                 flag =1;
+            }else if (fmt=="stl"){
+                flag =3;
+            }
+            else if (fmt=="geo"){
+                flag =2;
             }
         }
         else if(!strcmp(argv[i],"--maxh")) {
@@ -262,6 +268,124 @@ int main(int argc, char **argv) {
         if(id == 0)
             cout << "Creating Volume Mesh....." << endl;
         ng_res = Ng_GenerateVolumeMesh(occ_mesh, &mp);
+    }
+    else if (flag==2){
+
+
+
+        // Initialise the Netgen Core library
+        // Ng_Init();
+
+        // Read in the OCC File
+        MPI_Barrier(MPI_COMM_WORLD);
+
+
+        string STEP_PATH = INPUT_PATH;
+
+        occ_mesh = Ng_CSG_GenerateVolumeMesh(STEP_PATH.c_str(),grading,maxh);
+
+        mp.uselocalh = 1;
+        mp.elementsperedge = 2.0;
+        mp.elementspercurve = 2.0;
+        mp.maxh = maxh;
+        mp.minh = minh;
+        mp.grading = grading;
+        mp.closeedgeenable = 0;
+        mp.closeedgefact = 5.0;
+        mp.optsurfmeshenable = 0;
+
+//    mp.uselocalh = 1;
+//    mp.elementsperedge = 2.0;
+//    mp.elementspercurve = 2.0;
+//    mp.maxh = maxh;
+//    mp.minh = minh;
+//    mp.fineness = 1;
+//    mp.grading = 0.5;
+//    mp.grading = 0.1;
+//    mp.closeedgeenable = 0;
+//    mp.closeedgefact = 5.0;
+//    mp.optsurfmeshenable = 0;
+
+
+        if(id == 0)
+            cout << "Creating Volume Mesh....." << endl;
+        ng_res = Ng_GenerateVolumeMesh(occ_mesh, &mp);
+
+    }
+    else if(flag==3){
+
+        occ_mesh = Ng_NewMesh();
+
+        // Initialise the Netgen Core library
+        // Ng_Init();
+
+        // Read in the OCC File
+        MPI_Barrier(MPI_COMM_WORLD);
+
+
+        string STEP_PATH = INPUT_PATH;
+        stl_geom = Ng_STL_LoadGeometry(STEP_PATH.c_str(),0);
+
+
+
+        /*  Ng_Meshing_Parameters mp;
+          mp.maxh = maxh;
+          mp.uselocalh = 1;
+          mp.elementsperedge = 2.0;
+          mp.elementspercurve = 2.0;
+          mp.maxh = maxh;
+          mp.minh = minh;
+          mp.grading = grading;
+          mp.closeedgeenable = 0;
+          mp.closeedgefact = 5.0;
+          mp.optsurfmeshenable = 0;*/
+
+        Ng_Meshing_Parameters mp;
+        mp.uselocalh = 1;
+        mp.elementsperedge = 2.0;
+        mp.elementspercurve = 2.0;
+        mp.maxh = maxh;
+        mp.minh = minh;
+        mp.grading = grading;
+        mp.closeedgeenable = 0;
+        mp.closeedgefact = 5.0;
+        mp.optsurfmeshenable = 0;
+
+        ng_res = Ng_STL_InitSTLGeometry(stl_geom);
+
+
+        ng_res = Ng_STL_MakeEdges(stl_geom, occ_mesh, &mp);
+
+
+        ng_res = Ng_STL_GenerateSurfaceMesh(stl_geom, occ_mesh, &mp);
+
+
+
+      //  ng_res = Ng_GenerateVolumeMesh (mesh, &mp);
+
+       // occ_mesh = Ng_CSG_GenerateVolumeMesh(STEP_PATH.c_str(),grading,maxh);
+        ng_res = Ng_GenerateVolumeMesh(occ_mesh, &mp);
+
+
+        cout << "Meshing successfully completed....!!" << endl;
+
+
+//    mp.uselocalh = 1;
+//    mp.elementsperedge = 2.0;
+//    mp.elementspercurve = 2.0;
+//    mp.maxh = maxh;
+//    mp.minh = minh;
+//    mp.fineness = 1;
+//    mp.grading = 0.5;
+//    mp.grading = 0.1;
+//    mp.closeedgeenable = 0;
+//    mp.closeedgefact = 5.0;
+//    mp.optsurfmeshenable = 0;
+
+
+        if(id == 0)
+            cout << "Creating Volume Mesh....." << endl;
+
     }
 
 
